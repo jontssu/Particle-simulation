@@ -3,15 +3,35 @@
 #include "Solver.h"
 #include <iostream>
 
+float getRandom() 
+{
+    return static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
+}
+
+static sf::Color getColor(float t)
+{
+    const float r = sin(t);
+    const float g = sin(t + 0.33f * 2.f * M_PI);
+    const float b = sin (t + 0.66f * 2.f * M_PI);
+    return {static_cast<uint8_t>(255.f * r * r),
+            static_cast<uint8_t>(255.f * g * g),
+            static_cast<uint8_t>(255.f * b * b)};
+
+}
+
 int main()
 {
-    const unsigned int window_width = 800;
-    const unsigned int window_height = 800;
+    const unsigned int window_width = 840;
+    const unsigned int window_height = 840;
     const unsigned int max_objects = 100;
     const float spawn_delay = 0.05f;
-    const sf::Vector2f spawn_position = {400.f, 200.f};
+    const float min_radius = 5.f;
+    const float max_radius = 15.f;
+    const float spawn_velocity = 600.f;
+    const float max_angle = M_PI / 2.f;
+    const sf::Vector2f spawn_position = {WindowSize / 2, 200.f};
 
-    sf::Clock clock;
+    sf::Clock clock, timer, fpsTimer;
 
     sf::ContextSettings settings;
     settings.antiAliasingLevel = 1;
@@ -43,17 +63,28 @@ int main()
         }
         if (solver.getObjects().size() < max_objects && clock.getElapsedTime().asSeconds() >= spawn_delay)
         {
+            float t = timer.getElapsedTime().asSeconds();
+            float radius = min_radius + (max_radius - min_radius) * getRandom();
+            auto& object = solver.addObject(spawn_position, radius);
+
+            object.setColor(getColor(t));
+            float angle = M_PI * 0.5f + max_angle * sin(3 * t);
+            solver.setObjectVelocity(object, spawn_velocity * sf::Vector2f{cos(angle), sin(angle)});
             clock.restart();
-            auto& object = solver.addObject(spawn_position, 10.f);
-            solver.setObjectVelocity(object, {500.f, 50.f});
         }
 
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space))
         {
-            float ratio = 800.f / window.getSize().x;
+            float ratio = 840.f / window.getSize().x;
             sf::Vector2f mousePos = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window)) * ratio;
             solver.mousePull(mousePos);
         }
+
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) solver.toggleGravityUp();
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down)) solver.toggleGravityDown();
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) solver.toggleGravityLeft();
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right)) solver.toggleGravityRight();
+
         
         // if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left))
         // {
@@ -69,8 +100,9 @@ int main()
         // }
 
         solver.update();
-        window.clear(sf::Color::White);
+        window.clear(sf::Color::Black);
         renderer.render(solver);
+        renderer.renderFps(fpsTimer, solver.getObjects().size());
         window.display();
     }
 }

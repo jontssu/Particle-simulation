@@ -12,20 +12,53 @@ void Solver::applyGravity()
 		obj.accelerate(gravity);
 }
 
-void Solver::applyBoundary()
+// void Solver::applyBoundary()
+// {
+// 	for (auto& obj : objects) 
+// 	{	
+// 		const sf::Vector2f r = boundary_center - obj.getPosition();
+// 		const float dist = sqrt(r.x * r.x + r.y * r.y);
+// 		if (dist > boundary_radius - obj.getRadius())
+// 		{
+// 			const sf::Vector2f n = r / dist;
+// 			const sf::Vector2f perp = {-n.y, n.x};
+// 			const sf::Vector2f vel = obj.getVelocity();
+// 			obj.setPosition(boundary_center - n * (boundary_radius - obj.getRadius()));
+// 			obj.setVelocity(2.f * (vel.x * perp.x + vel.y * perp.y) * perp - vel, 1.f);
+// 		}
+// 	}
+// }
+
+void Solver::applyBorder() 
 {
 	for (auto& obj : objects) 
-	{	
-		const sf::Vector2f r = boundary_center - obj.getPosition();
-		const float dist = sqrt(r.x * r.x + r.y * r.y);
-		if (dist > boundary_radius - obj.getRadius())
+	{
+		const float dampening = 0.75f;
+		const sf::Vector2f pos = obj.getPosition();
+		sf::Vector2f npos = obj.getPosition();
+		sf::Vector2f vel = obj.getVelocity();
+		sf::Vector2f dy = {vel.x * dampening, -vel.y};
+		sf::Vector2f dx = {-vel.x , vel.y * dampening};
+
+		if (pos.x < obj.getRadius() || pos.x + obj.getRadius() > WindowSize) 
 		{
-			const sf::Vector2f n = r / dist;
-			const sf::Vector2f perp = {-n.y, n.x};
-			const sf::Vector2f vel = obj.getVelocity();
-			obj.setPosition(boundary_center - n * (boundary_radius - obj.getRadius()));
-			obj.setVelocity(2.f * (vel.x * perp.x + vel.y * perp.y) * perp - vel, 1.f);
+			if (pos.x < obj.getRadius())
+				npos.x = obj.getRadius();
+			if (pos.x + obj.getRadius() > WindowSize)
+				npos.x = WindowSize - obj.getRadius();
+			obj.setPosition(npos);
+			obj.setVelocity(dx, 1.0f);
 		}
+		if (pos.y < obj.getRadius() || pos.y + obj.getRadius() > WindowSize) 
+		{
+			if (pos.y < obj.getRadius())
+				npos.y = obj.getRadius();
+			if (pos.y + obj.getRadius() > WindowSize)
+				npos.y = WindowSize - obj.getRadius();
+			obj.setPosition(npos);
+			obj.setVelocity(dy, 1.0f);
+		}
+		
 	}
 }
 
@@ -89,7 +122,8 @@ void Solver::update()
 	for (int i = 0; i < subSteps; i++)
 	{
 		applyGravity();
-		applyBoundary();
+		// applyBoundary();
+		applyBorder();
 		checkCollision();
 		updateObjects(substep_dt);
 	}

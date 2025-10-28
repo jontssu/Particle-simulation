@@ -16,6 +16,11 @@ class Solver
 		const std::vector<Particle>& getObjects() const { return objects; }
 		inline const sf::Vector3f getBoundary() const { return {boundary_center.x, boundary_center.y, boundary_radius}; }
 
+		inline void toggleGravityUp() { gravity = {0.f, -1000.0f};}
+		inline void toggleGravityDown() { gravity = {0.f, 1000.0f};}
+		inline void toggleGravityLeft() { gravity = {-1000.0f, 0.f};}
+		inline void toggleGravityRight() { gravity = {1000.0f, 0.f};}
+
 		void mousePull(sf::Vector2f pos);
 		void mousePush(sf::Vector2f pos);
 
@@ -31,6 +36,7 @@ class Solver
 
 		void applyGravity();
 		void applyBoundary();
+		void applyBorder();
 		void checkCollision();
 		void updateObjects(float dt);
 };
