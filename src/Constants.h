@@ -1,3 +1,3 @@
 #pragma once
 
-const float WindowSize = 840.f;
+const float WindowSize = 800.f;

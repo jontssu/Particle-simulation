@@ -27,16 +27,20 @@ class Solver
 		void update();
 
 	private:
+		float 						window_size		= WindowSize;
 		sf::Vector2f 				gravity 		= {0.f, 1000.f};
 		sf::Vector2f 				boundary_center = {420.f, 420.f};
 		float 						boundary_radius = 100.f;
 		std::vector<Particle> 		objects;
 		float 						step_dt 		= 1.f / 60.f;
 		float 						subSteps 		= 8;
+		int							grid_size		= 12;
+		std::vector<int>			grid[350][350];
 
 		void applyGravity();
 		void applyBoundary();
 		void applyBorder();
+		void collideCells(int x1, int y1, int x2, int y2);
 		void checkCollision();
 		void updateObjects(float dt);
 };

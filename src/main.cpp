@@ -21,15 +21,15 @@ static sf::Color getColor(float t)
 
 int main()
 {
-    const unsigned int window_width = 840;
-    const unsigned int window_height = 840;
-    const unsigned int max_objects = 100;
-    const float spawn_delay = 0.05f;
+    const unsigned int window_width = static_cast<int>(WindowSize);
+    const unsigned int window_height = static_cast<int>(WindowSize);
+    const unsigned int max_objects = 8000;
+    const float spawn_delay = 0.005f;
     const float min_radius = 5.f;
-    const float max_radius = 15.f;
+    const float max_radius = 5.f;
     const float spawn_velocity = 600.f;
     const float max_angle = M_PI / 2.f;
-    const sf::Vector2f spawn_position = {WindowSize / 2, 200.f};
+    const sf::Vector2f spawn_position = {WindowSize / 2, 100.f};
 
     sf::Clock clock, timer, fpsTimer;
 
@@ -43,7 +43,7 @@ int main()
     Renderer renderer(window);
 
     Solver solver;
-    solver.setBoundary({window_width / 2, window_height / 2}, (window_width - 20.f) / 2);
+    solver.setBoundary({static_cast<float>(window_width) / 2, static_cast<float>(window_height) / 2}, (static_cast<float>(window_width) - 20.f) / 2);
 
     while (window.isOpen())
     {
@@ -75,8 +75,8 @@ int main()
 
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space))
         {
-            float ratio = 840.f / window.getSize().x;
-            sf::Vector2f mousePos = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window)) * ratio;
+            // float ratio = 1360.f / window.getSize().x;
+            sf::Vector2f mousePos = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window)) * WindowSize;
             solver.mousePull(mousePos);
         }
 
